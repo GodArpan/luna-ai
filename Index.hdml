@@ -2,178 +2,236 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LUNA AI</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <title>LUNA AI</title>
 
-<style>
-* { box-sizing: border-box; }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-  margin: 0;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-}
+    body {
+      margin: 0;
+      background: #101014;
+      color: white;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-header {
-  padding: 20px;
-  background: #182338;
-  font-size: 25px;
-  color: #b8a5ff;
-  font-weight: bold;
-}
+    header {
+      padding: 20px;
+      border-bottom: 1px solid #292932;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 20px;
-}
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #8066ff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
 
-h2 { margin-top: 35px; }
+    header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
 
-#chat {
-  height: 55vh;
-  overflow-y: auto;
-  padding: 12px;
-}
+    header p {
+      margin: 4px 0 0;
+      color: #aaa;
+      font-size: 12px;
+    }
 
-.message {
-  padding: 13px;
-  border-radius: 14px;
-  margin: 12px 0;
-  max-width: 85%;
-  line-height: 1.5;
-}
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-.user {
-  background: #51428c;
-  margin-left: auto;
-}
+    .welcome {
+      text-align: center;
+      margin: auto 0;
+      color: #aaa;
+    }
 
-.bot {
-  background: #263449;
-  margin-right: auto;
-}
+    .welcome h1 {
+      color: white;
+      font-size: 34px;
+    }
 
-.controls {
-  display: flex;
-  gap: 8px;
-}
+    .message {
+      padding: 13px 16px;
+      border-radius: 16px;
+      max-width: 85%;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #46536a;
-  background: #202d42;
-  color: white;
-  font-size: 16px;
-}
+    .bot {
+      background: #24242e;
+      align-self: flex-start;
+    }
 
-button {
-  background: #8065dc;
-  border: none;
-  color: white;
-  padding: 13px 17px;
-  border-radius: 12px;
-  font-size: 15px;
-}
+    .user {
+      background: #7057e8;
+      align-self: flex-end;
+    }
 
-small { color: #aab8cd; }
-</style>
+    .input-area {
+      display: flex;
+      gap: 10px;
+      padding: 15px;
+      border-top: 1px solid #292932;
+      background: #17171d;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border-radius: 25px;
+      border: 1px solid #383844;
+      outline: none;
+      background: #24242e;
+      color: white;
+      font-size: 15px;
+    }
+
+    button {
+      width: 48px;
+      border: none;
+      border-radius: 50%;
+      background: #8066ff;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(.95);
+    }
+  </style>
 </head>
 
 <body>
 
-<header>🌙 LUNA</header>
-
-<main>
-  <h2>Hello, I'm LUNA.</h2>
-  <small>Your personal AI assistant.</small>
-
-  <div id="chat" aria-live="polite">
-    <div class="message bot">
-      Hello! I'm LUNA. How can I help you?
+  <header>
+    <div class="logo">🌙</div>
+    <div>
+      <h2>LUNA AI</h2>
+      <p>Your personal assistant</p>
     </div>
-  </div>
+  </header>
 
-  <div class="controls">
-    <input id="input"
+  <main id="chat">
+    <div class="welcome" id="welcome">
+      <h1>Hello, I'm LUNA.</h1>
+      <p>How can I help you today?</p>
+    </div>
+  </main>
+
+  <div class="input-area">
+    <input
+      id="userInput"
+      type="text"
       placeholder="Message LUNA..."
-      onkeydown="if(event.key==='Enter') sendMessage()">
-    <button onclick="sendMessage()">Send</button>
+      autocomplete="off"
+    >
+    <button id="sendButton" aria-label="Send">➤</button>
   </div>
-</main>
 
-<script>
-const chat = document.getElementById("chat");
-const input = document.getElementById("input");
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("userInput");
+    const welcome = document.getElementById("welcome");
 
-function addMessage(text, type) {
-  const message = document.createElement("div");
-  message.className = "message " + type;
-  message.textContent = text;
-  chat.appendChild(message);
-  chat.scrollTop = chat.scrollHeight;
-}
+    function addMessage(text, type) {
+      if (welcome) welcome.remove();
 
-function lunaReply(text) {
-  const command = text.toLowerCase().trim();
+      const message = document.createElement("div");
+      message.className = "message " + type;
+      message.textContent = text;
 
-  if (command.includes("time")) {
-    return "The current time is " +
-      new Date().toLocaleTimeString();
-  }
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+    }
 
-  if (command.includes("date") ||
-      command.includes("today")) {
-    return "Today's date is " +
-      new Date().toLocaleDateString();
-  }
+    function getReply(text) {
+      const message = text.toLowerCase().trim();
 
-  if (command.includes("hello") ||
-      command.includes("hi")) {
-    return "Hello! Nice to meet you. How can I help?";
-  }
+      if (message.includes("hello") ||
+          message.includes("hi")) {
+        return "Hello! I'm LUNA. How can I help you?";
+      }
 
-  if (command.includes("your name") ||
-      command.includes("who are you")) {
-    return "I'm LUNA, your personal AI assistant!";
-  }
+      if (message.includes("your name")) {
+        return "My name is LUNA, your personal AI assistant.";
+      }
 
-  if (command.includes("calculate")) {
-    return "Calculator feature is coming soon!";
-  }
+      if (message.includes("time")) {
+        return "The current time is " +
+          new Date().toLocaleTimeString();
+      }
 
-  if (command.includes("weather")) {
-    return "Live weather is coming soon!";
-  }
+      if (message.includes("date") ||
+          message.includes("today")) {
+        return "Today's date is " +
+          new Date().toLocaleDateString();
+      }
 
-  if (command.includes("bye")) {
-    return "Goodbye! Have a wonderful day.";
-  }
+      if (message.includes("how are you")) {
+        return "I'm running smoothly! What would you like to do?";
+      }
 
-  return "I'm still learning. I don't understand that command yet.";
-}
+      if (message.includes("who made you")) {
+        return "You are building me as your personal AI assistant!";
+      }
 
-function sendMessage() {
-  const text = input.value.trim();
+      if (message.includes("help")) {
+        return "Try asking me:\n• What time is it?\n• What's today's date?\n• Hello\n• What is your name?";
+      }
 
-  if (!text) return;
+      if (message.includes("bye")) {
+        return "Goodbye! See you soon.";
+      }
 
-  addMessage(text, "user");
+      return "I'm still learning! I can currently answer simple commands. More AI features will be added later.";
+    }
 
-  const reply = lunaReply(text);
+    function sendMessage() {
+      const text = input.value.trim();
 
-  setTimeout(() => {
-    addMessage(reply, "bot");
-  }, 300);
+      if (!text) return;
 
-  input.value = "";
-}
-</script>
+      addMessage(text, "user");
+      input.value = "";
+
+      const reply = getReply(text);
+      setTimeout(() => addMessage(reply, "bot"), 300);
+    }
+
+    document.getElementById("sendButton")
+      .addEventListener("click", sendMessage);
+
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    });
+  </script>
 
 </body>
 </html>
